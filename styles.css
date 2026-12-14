@@ -87,7 +87,8 @@ body {
 .app-shell {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 20px calc(80px + env(safe-area-inset-bottom));
+  padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+    calc(80px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
 }
 
 .app-disclaimer {
@@ -2162,7 +2163,8 @@ h2 {
 /* Mobile */
 @media (max-width: 640px) {
   .app-shell {
-    padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+    padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+      calc(92px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
   }
 
   .showcase-card {
