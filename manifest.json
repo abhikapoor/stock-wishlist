@@ -1,0 +1,32 @@
+{
+  "name": "Stock Wishlist — Plan & Buy Smarter",
+  "short_name": "Stock Wishlist",
+  "description": "Track stocks you want to buy, calculate cash required in your currency, and move completed buys to Wishlist Completed.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1015",
+  "theme_color": "#0d1015",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

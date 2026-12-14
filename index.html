@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1015" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Stock Wishlist" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>Stock Wishlist — Plan &amp; Buy Smarter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Shared SVG gradient definitions for progress rings -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="ringGradHome" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00c805" />
+          <stop offset="55%" stop-color="#34d399" />
+          <stop offset="100%" stop-color="#a7f3d0" />
+        </linearGradient>
+        <linearGradient id="ringGradDetail" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#059669" />
+          <stop offset="55%" stop-color="#34d399" />
+          <stop offset="100%" stop-color="#a7f3d0" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div class="page-backdrop" aria-hidden="true">
+      <div class="backdrop-blob backdrop-blob-1"></div>
+      <div class="backdrop-blob backdrop-blob-2"></div>
+    </div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <button type="button" class="brand-home-btn" id="brand-home-btn" title="Go to All Wishlists">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path
+                d="M5 19.5L10.8 13.5L15 17L23 8"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M17.5 8H23V13.5"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <span class="brand-name">Stock Wishlist</span>
+              <span class="live-pill" id="live-status">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="live-status-text">Live</span>
+              </span>
+            </div>
+          </div>
+        </button>
+
+        <div class="topbar-controls">
+          <label class="currency-pill" for="display-currency">
+            <select id="display-currency" aria-label="Display Currency"></select>
+          </label>
+          <button id="refresh-all-btn" class="icon-btn" type="button" title="Refresh live prices &amp; FX rates" aria-label="Refresh live prices">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16.5 10A6.5 6.5 0 1 1 14.6 5.4M16.5 3.5V6.5H13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" type="button" title="Switch light / dark theme" aria-label="Toggle theme">
+            <span id="theme-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a7 7 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+          <div class="more-menu-wrap">
+            <button id="more-menu-btn" class="icon-btn" type="button" title="More options" aria-label="More options" aria-expanded="false">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="4.5" cy="10" r="1.4" fill="currentColor"/>
+                <circle cx="10" cy="10" r="1.4" fill="currentColor"/>
+                <circle cx="15.5" cy="10" r="1.4" fill="currentColor"/>
+              </svg>
+            </button>
+            <div id="more-menu" class="dropdown-menu" hidden>
+              <button id="install-app-btn" class="dropdown-item" type="button" hidden>Install App</button>
+              <button id="load-sample-btn" class="dropdown-item" type="button">Load Sample Data</button>
+              <button id="import-btn" class="dropdown-item" type="button">Import Backup JSON</button>
+              <button id="export-btn" class="dropdown-item" type="button">Export Backup JSON</button>
+              <button id="export-csv-btn" class="dropdown-item" type="button">Export CSV</button>
+            </div>
+            <input id="import-file-input" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </header>
+
+      <!-- HOME VIEW: ALL WISHLISTS -->
+      <main id="wishlists-home">
+        <section class="showcase-card" id="home-showcase" aria-label="Overall wishlists summary" hidden>
+          <div class="showcase-glow" aria-hidden="true"></div>
+          <div class="showcase-main">
+            <div class="showcase-primary">
+              <span class="showcase-eyebrow">Total Capital Required</span>
+              <strong class="showcase-amount" id="home-summary-needed">$0.00</strong>
+              <p class="showcase-sub" id="home-summary-needed-meta">0 wishlists · 0 stocks to buy</p>
+            </div>
+
+            <div class="showcase-metrics-box">
+              <div class="showcase-stat-cell">
+                <span class="showcase-eyebrow">Bought</span>
+                <strong class="showcase-completed-val" id="home-summary-completed">$0.00</strong>
+                <span class="showcase-sub" id="home-summary-completed-meta">0 bought</span>
+              </div>
+              <div class="showcase-stat-divider" aria-hidden="true"></div>
+              <div class="showcase-stat-cell">
+                <span class="showcase-eyebrow">Total Plan</span>
+                <strong class="showcase-plan-val" id="home-summary-grand-val">$0.00</strong>
+                <span class="showcase-sub" id="home-summary-grand-meta">0 wishlists</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modern-progress-block">
+            <div class="modern-progress-header">
+              <div class="modern-progress-title">
+                <span class="progress-badge-pct" id="home-progress-pct">0%</span>
+                <span class="progress-title-text">of wishlists bought</span>
+              </div>
+              <span class="progress-fraction" id="home-progress-fraction">$0.00 / $0.00</span>
+            </div>
+            <div class="modern-progress-track">
+              <div class="modern-progress-fill" id="home-progress-fill">
+                <span class="modern-progress-glow-tip" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-toolbar" id="home-toolbar" hidden>
+          <div class="section-heading-group">
+            <h1>Your Wishlists</h1>
+            <span class="count-pill" id="home-wishlists-badge">0</span>
+          </div>
+
+          <div class="section-toolbar-actions">
+            <div class="pill-tabs" role="tablist" aria-label="Filter wishlists" id="home-filter-tabs">
+              <button type="button" class="pill-tab is-active" role="tab" aria-selected="true" data-filter="all">
+                All
+              </button>
+              <button type="button" class="pill-tab" role="tab" aria-selected="false" data-filter="active">
+                Active <span class="pill-tab-num" id="home-active-count">0</span>
+              </button>
+              <button type="button" class="pill-tab" role="tab" aria-selected="false" data-filter="completed">
+                Completed <span class="pill-tab-num" id="home-completed-count">0</span>
+              </button>
+            </div>
+            <button id="open-create-wishlist-btn" class="btn btn-primary" type="button">
+              + New Wishlist
+            </button>
+          </div>
+        </div>
+
+        <div id="home-empty" class="empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <rect x="6" y="10" width="36" height="28" rx="8" stroke="currentColor" stroke-width="2.2" />
+              <path d="M14 28L20 22L25 26L34 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2>Build your first stock wishlist</h2>
+          <p>Organize stocks by goal (Tech Growth, Dividends, Long Term), see live cash required, and move buys to Completed.</p>
+          <div class="empty-actions">
+            <button type="button" id="empty-create-wishlist-btn" class="btn btn-primary">+ New Wishlist</button>
+            <button type="button" id="home-sample-btn" class="btn btn-soft">Try Sample Wishlists</button>
+          </div>
+        </div>
+
+        <div id="home-filter-empty" class="empty-inline" hidden>
+          <p id="home-filter-empty-msg">No wishlists match this filter.</p>
+          <div class="empty-actions">
+            <button type="button" id="home-reset-filter-btn" class="btn btn-primary btn-sm">Show All Wishlists</button>
+          </div>
+        </div>
+
+        <div id="wishlists-grid" class="wishlists-grid"></div>
+      </main>
+
+      <!-- DETAIL VIEW: SINGLE WISHLIST -->
+      <div id="wishlist-detail" hidden>
+        <div class="detail-top-nav">
+          <button id="back-to-wishlists-btn" class="btn btn-primary btn-sm" type="button">
+            <svg viewBox="0 0 16 16" fill="none" class="btn-svg" aria-hidden="true">
+              <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>All Wishlists</span>
+          </button>
+
+          <div class="detail-nav-actions">
+            <button id="share-wishlist-btn" class="btn btn-soft btn-sm" type="button" title="Share wishlist progress" hidden>
+              <svg viewBox="0 0 16 16" fill="none" class="btn-svg" aria-hidden="true">
+                <circle cx="12" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="4" cy="8" r="1.8" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="12" cy="12.5" r="1.8" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M5.6 7.1L10.4 4.4M5.6 8.9L10.4 11.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>Share</span>
+            </button>
+            <button id="rename-wishlist-btn" class="btn btn-soft btn-sm" type="button" title="Edit wishlist">
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-title-header">
+          <div class="detail-title-row">
+            <h1 id="active-wishlist-name">Wishlist</h1>
+            <span id="active-wishlist-countdown" class="countdown-pill" hidden></span>
+          </div>
+          <p id="active-wishlist-desc" class="showcase-sub" hidden></p>
+        </div>
+
+        <section class="showcase-card detail-showcase" id="detail-showcase" aria-label="Selected wishlist summary" hidden>
+          <div class="showcase-glow" aria-hidden="true"></div>
+          <div class="detail-showcase-top">
+            <span class="showcase-eyebrow">Money Needed for This Wishlist</span>
+            <div class="timeframe-pills" role="group" aria-label="Chart timeframe" id="timeframe-pills">
+              <button type="button" class="tf-btn is-active" data-range="1d">1D</button>
+              <button type="button" class="tf-btn" data-range="5d">1W</button>
+              <button type="button" class="tf-btn" data-range="1mo">1M</button>
+            </div>
+          </div>
+
+          <div class="showcase-main">
+            <div class="showcase-primary">
+              <strong class="showcase-amount" id="summary-needed">$0.00</strong>
+              <p class="showcase-sub" id="summary-needed-meta">0 stocks · 0 shares remaining</p>
+            </div>
+            <div class="showcase-metrics-box">
+              <div class="showcase-stat-cell">
+                <span class="showcase-eyebrow">Bought</span>
+                <strong class="showcase-completed-val" id="summary-completed">$0.00</strong>
+                <span class="showcase-sub" id="summary-completed-meta">0 bought</span>
+              </div>
+              <div class="showcase-stat-divider" aria-hidden="true"></div>
+              <div class="showcase-stat-cell">
+                <span class="showcase-eyebrow">Total Plan</span>
+                <strong class="showcase-plan-val" id="summary-grand-val">$0.00</strong>
+                <span class="showcase-sub" id="summary-grand-meta">0 stocks</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modern-progress-block">
+            <div class="modern-progress-header">
+              <div class="modern-progress-title">
+                <span class="progress-badge-pct" id="summary-progress-pct">0%</span>
+                <span class="progress-title-text">of wishlist bought</span>
+                <span class="milestone-pill" id="detail-milestone-pill" hidden></span>
+              </div>
+              <span class="progress-fraction" id="detail-progress-fraction">$0.00 / $0.00</span>
+            </div>
+            <div class="modern-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+              <div class="modern-progress-fill" id="progress-fill">
+                <span class="modern-progress-glow-tip" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="detail-completed-banner" class="celebration-banner" hidden>
+          <div class="celebration-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="celebration-copy">
+            <strong>All stocks in this wishlist are bought!</strong>
+            <span>Every share has moved to Completed. Add new targets or view your purchase history.</span>
+          </div>
+          <button type="button" id="celebration-add-btn" class="btn btn-emerald btn-sm">+ Add More</button>
+        </div>
+
+        <div class="detail-tabs-bar">
+          <div class="pill-tabs" role="tablist" aria-label="Wishlist sections" id="view-tabs">
+            <button type="button" class="pill-tab is-active" role="tab" aria-selected="true" data-view="add">
+              <svg viewBox="0 0 16 16" fill="none" class="tab-svg" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>Add Stock</span>
+            </button>
+            <button type="button" class="pill-tab" role="tab" aria-selected="false" data-view="wishlist">
+              <svg viewBox="0 0 16 16" fill="none" class="tab-svg" aria-hidden="true">
+                <rect x="2.5" y="3" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M5 6.5H11M5 9.5H8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>Wishlist</span>
+              <span class="pill-tab-num" id="tab-wishlist-count">0</span>
+            </button>
+            <button type="button" class="pill-tab tab-completed" role="tab" aria-selected="false" data-view="completed">
+              <svg viewBox="0 0 16 16" fill="none" class="tab-svg" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M5.6 8.1L7.2 9.7L10.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Completed</span>
+              <span class="pill-tab-num" id="tab-completed-count">0</span>
+            </button>
+          </div>
+
+          <div class="detail-tools" id="list-toolbar">
+            <div class="inline-budget" id="budget-control">
+              <span class="budget-prefix" id="budget-prefix">$</span>
+              <input
+                id="budget-input"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="Cash budget"
+                aria-label="Available cash budget"
+              />
+            </div>
+            <select id="sort-select" class="clean-select" aria-label="Sort stocks">
+              <option value="newest">Newest</option>
+              <option value="cost-desc">Highest cost</option>
+              <option value="cost-asc">Lowest cost</option>
+              <option value="symbol-asc">A – Z</option>
+            </select>
+            <label class="auto-refresh-toggle" title="Auto-refresh live prices every 60s">
+              <input id="auto-refresh-checkbox" type="checkbox" checked />
+              <span>Auto 60s</span>
+            </label>
+            <div class="search-box">
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search..."
+                aria-label="Filter stocks"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div id="budget-banner" class="budget-banner" hidden></div>
+
+        <!-- TAB 1: ADD STOCK -->
+        <section class="surface-card" id="add-section" aria-labelledby="add-form-heading">
+          <div class="card-head">
+            <h2 id="add-form-heading">Add Stock to Wishlist</h2>
+            <span class="quote-hint" id="quote-status" aria-live="polite"></span>
+          </div>
+
+          <form id="add-stock-form" class="add-form" novalidate>
+            <div class="field ticker-field">
+              <label for="input-symbol">Stock or Ticker</label>
+              <input
+                id="input-symbol"
+                name="symbol"
+                type="text"
+                placeholder="Search Apple, AAPL, NVDA, RELIANCE.NS..."
+                autocomplete="off"
+                required
+              />
+              <div id="ticker-suggestions" class="suggestions-menu" hidden></div>
+            </div>
+
+            <div class="field">
+              <label for="input-quantity">Quantity</label>
+              <input
+                id="input-quantity"
+                name="quantity"
+                type="number"
+                min="0.0001"
+                step="any"
+                value="1"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="input-price">Price / Share</label>
+              <div class="prefix-input">
+                <span class="prefix-symbol" id="input-price-prefix">$</span>
+                <input
+                  id="input-price"
+                  name="price"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Auto-fills live"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field field-submit">
+              <button class="btn btn-primary" type="submit">+ Add to Wishlist</button>
+            </div>
+          </form>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </section>
+
+        <!-- TAB 2: ACTIVE WISHLIST -->
+        <section class="surface-card" id="wishlist-section" aria-labelledby="wishlist-heading" hidden>
+          <div class="card-head">
+            <div class="card-head-left">
+              <h2 id="wishlist-heading">To Buy</h2>
+              <span class="count-pill" id="wishlist-count-badge">0</span>
+            </div>
+            <span class="subtotal-text" id="wishlist-section-subtotal">$0.00 needed</span>
+          </div>
+
+          <div id="wishlist-empty" class="empty-inline">
+            <p>No active stocks to buy in this wishlist.</p>
+            <div class="empty-actions">
+              <button type="button" id="empty-add-btn" class="btn btn-primary btn-sm">+ Add Stock</button>
+              <button type="button" id="empty-sample-btn" class="btn btn-soft btn-sm">Load Sample Stocks</button>
+            </div>
+          </div>
+
+          <div id="wishlist-search-empty" class="empty-inline" hidden>
+            <p id="wishlist-search-empty-msg">No active stocks match your search.</p>
+            <div class="empty-actions">
+              <button type="button" id="wishlist-clear-search-btn" class="btn btn-soft btn-sm">Clear Search</button>
+            </div>
+          </div>
+
+          <div id="wishlist-list" class="stock-cards"></div>
+        </section>
+
+        <!-- TAB 3: COMPLETED -->
+        <section class="surface-card" id="completed-section" aria-labelledby="completed-heading" hidden>
+          <div class="card-head">
+            <div class="card-head-left">
+              <h2 id="completed-heading">Wishlist Completed</h2>
+              <span class="count-pill count-pill-done" id="completed-count-badge">0</span>
+            </div>
+            <div class="card-head-right">
+              <span class="subtotal-text subtotal-done" id="completed-section-subtotal">$0.00 bought</span>
+              <button id="clear-completed-btn" class="btn btn-soft btn-sm" type="button" hidden>Clear All</button>
+            </div>
+          </div>
+
+          <div id="completed-empty" class="empty-inline">
+            <p>Nothing purchased yet. Tap <strong>Buy</strong> on any wishlist stock to move it here.</p>
+          </div>
+
+          <div id="completed-search-empty" class="empty-inline" hidden>
+            <p id="completed-search-empty-msg">No completed stocks match your search.</p>
+            <div class="empty-actions">
+              <button type="button" id="completed-clear-search-btn" class="btn btn-soft btn-sm">Clear Search</button>
+            </div>
+          </div>
+
+          <div id="completed-list" class="stock-cards"></div>
+        </section>
+      </div>
+
+      <footer class="app-disclaimer">
+        Market data is for planning &amp; informational purposes only — not financial advice. Your wishlists are saved locally on your device.
+      </footer>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Quick navigation" hidden>
+      <button type="button" class="mobile-nav-btn" data-action="home">
+        <svg viewBox="0 0 20 20" fill="none" class="mobile-nav-svg" aria-hidden="true">
+          <path d="M3.5 9.2L10 3.8L16.5 9.2V16.2A1 1 0 0 1 15.5 17.2H4.5A1 1 0 0 1 3.5 16.2V9.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <span>Wishlists</span>
+      </button>
+      <button type="button" class="mobile-nav-btn is-active" data-view="add">
+        <svg viewBox="0 0 20 20" fill="none" class="mobile-nav-svg" aria-hidden="true">
+          <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>Add</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-view="wishlist">
+        <svg viewBox="0 0 20 20" fill="none" class="mobile-nav-svg" aria-hidden="true">
+          <rect x="3.5" y="4.5" width="13" height="11" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M6.5 9.5H13.5M6.5 12.5H10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>To Buy</span>
+        <span class="mobile-nav-badge" id="mobile-wishlist-count">0</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-view="completed">
+        <svg viewBox="0 0 20 20" fill="none" class="mobile-nav-svg" aria-hidden="true">
+          <circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M7.2 10.2L9.2 12.2L13.2 8.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Bought</span>
+        <span class="mobile-nav-badge" id="mobile-completed-count">0</span>
+      </button>
+    </nav>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Create Wishlist Modal -->
+    <dialog id="create-wishlist-dialog" class="modal">
+      <form method="dialog" id="create-wishlist-form" class="modal-card">
+        <div class="modal-header">
+          <h3>Create New Wishlist</h3>
+          <p class="showcase-sub">Group stocks by strategy, sector, or investment goal.</p>
+        </div>
+        <div class="field">
+          <label for="new-wishlist-name">Wishlist Name *</label>
+          <input id="new-wishlist-name" type="text" placeholder="e.g. Tech Growth, Dividend Income" required />
+        </div>
+        <div class="field">
+          <label for="new-wishlist-desc">Short Description</label>
+          <input id="new-wishlist-desc" type="text" placeholder="Optional note" />
+        </div>
+        <div class="field">
+          <label for="new-wishlist-target-date">Target Date (optional)</label>
+          <input id="new-wishlist-target-date" type="date" />
+        </div>
+        <p id="wishlist-form-error" class="form-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="create-cancel-btn" class="btn btn-soft">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Wishlist</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Rename Wishlist Modal -->
+    <dialog id="rename-wishlist-dialog" class="modal">
+      <form method="dialog" id="rename-wishlist-form" class="modal-card">
+        <div class="modal-header">
+          <h3>Edit Wishlist</h3>
+        </div>
+        <div class="field">
+          <label for="rename-wishlist-name">Wishlist Name *</label>
+          <input id="rename-wishlist-name" type="text" required />
+        </div>
+        <div class="field">
+          <label for="rename-wishlist-desc">Short Description</label>
+          <input id="rename-wishlist-desc" type="text" placeholder="Optional note" />
+        </div>
+        <div class="field">
+          <label for="rename-wishlist-target-date">Target Date (optional)</label>
+          <input id="rename-wishlist-target-date" type="date" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="rename-cancel-btn" class="btn btn-soft">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Partial Buy Modal -->
+    <dialog id="partial-buy-dialog" class="modal">
+      <form method="dialog" id="partial-buy-form" class="modal-card">
+        <div class="modal-header">
+          <h3 id="partial-buy-title">Partial Purchase</h3>
+          <p id="partial-buy-subtitle" class="showcase-sub"></p>
+        </div>
+        <div class="field">
+          <label for="partial-qty">Shares Bought</label>
+          <input id="partial-qty" type="number" min="0.0001" step="any" required />
+        </div>
+        <div class="field">
+          <label for="partial-price">Actual Buy Price per Share</label>
+          <div class="prefix-input">
+            <span class="prefix-symbol" id="partial-price-prefix">$</span>
+            <input id="partial-price" type="number" min="0" step="any" required />
+          </div>
+        </div>
+        <p id="partial-error" class="form-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="partial-cancel-btn" class="btn btn-soft">Cancel</button>
+          <button type="submit" class="btn btn-emerald">Confirm Buy</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Share Progress Card Modal -->
+    <dialog id="share-card-dialog" class="modal modal-wide">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Share Progress</h3>
+          <p class="showcase-sub">Save a snapshot card or copy a quick summary.</p>
+        </div>
+
+        <div class="share-preview-card" id="share-preview-card">
+          <div class="share-preview-glow" aria-hidden="true"></div>
+          <div class="share-preview-top">
+            <span class="share-brand-pill">
+              <span class="share-brand-dot" aria-hidden="true"></span>
+              Stock Wishlist
+            </span>
+            <div class="share-badges-row">
+              <span class="milestone-pill" id="share-preview-milestone" hidden></span>
+              <span class="countdown-pill" id="share-preview-countdown" hidden></span>
+            </div>
+          </div>
+
+          <div class="share-preview-title-block">
+            <h4 id="share-preview-title">Wishlist</h4>
+            <p id="share-preview-subtitle">0 of 0 stocks bought</p>
+          </div>
+
+          <div class="share-preview-pct-row">
+            <strong class="share-preview-pct" id="share-preview-pct">0%</strong>
+            <span class="share-preview-pct-label">Complete</span>
+          </div>
+
+          <div class="modern-progress-track">
+            <div class="modern-progress-fill" id="share-preview-fill">
+              <span class="modern-progress-glow-tip" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="share-preview-amounts" id="share-preview-amounts">
+            <div>
+              <span>Bought</span>
+              <strong id="share-preview-bought">$0.00</strong>
+            </div>
+            <div>
+              <span>Remaining</span>
+              <strong id="share-preview-needed">$0.00</strong>
+            </div>
+            <div>
+              <span>Total Plan</span>
+              <strong id="share-preview-plan">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="share-preview-tickers" id="share-preview-tickers"></div>
+        </div>
+
+        <div class="modal-actions share-modal-actions">
+          <button type="button" id="share-close-btn" class="btn btn-soft">Close</button>
+          <button type="button" id="share-copy-btn" class="btn btn-soft">Copy Summary</button>
+          <button type="button" id="share-download-btn" class="btn btn-primary">Download PNG</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./calculations.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
