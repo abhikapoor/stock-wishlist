@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'stock-wishlist-shell-v2';
+const CACHE_NAME = 'stock-wishlist-shell-v5';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
